@@ -229,8 +229,25 @@ export async function saveBook(input: BookFormInput): Promise<{ ok: true; id: st
       bookId = created.id;
     }
 
-    // Formats: upsert in place, delete removed ones when unreferenced.
+    // Formats: upsert in place. A row without an id is matched against the
+    // existing formats by SKU (or type when it has no SKU) so that a client that
+    // omits ids cannot create duplicate rows for the same edition.
+    const existing = await tx
+      .select({ id: bookFormats.id, sku: bookFormats.sku, type: bookFormats.type })
+      .from(bookFormats)
+      .where(eq(bookFormats.bookId, bookId as string));
     const keptIds: string[] = [];
+    for (const format of input.formats) {
+      const match =
+        !format.id &&
+        existing.find((row) =>
+          format.sku?.trim()
+            ? row.sku !== null && row.sku.toLowerCase() === format.sku.trim().toLowerCase()
+            : row.type === format.type,
+        );
+      if (match) format.id = match.id;
+    }
+
     for (const format of input.formats) {
       const formatValues = {
         bookId: bookId as string,
@@ -255,8 +272,7 @@ export async function saveBook(input: BookFormInput): Promise<{ ok: true; id: st
       }
     }
 
-    const existingFormats = await tx.select({ id: bookFormats.id }).from(bookFormats).where(eq(bookFormats.bookId, bookId as string));
-    for (const row of existingFormats) {
+    for (const row of existing) {
       if (!keptIds.includes(row.id)) {
         const formatUsage = await tx.execute<{ total: number }>(sql`
           select count(*)::int as total from order_items where book_format_id = ${row.id}
