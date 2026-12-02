@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { eq } from 'drizzle-orm';
 import { db, adminUsers } from '@/db';
-import { getAdmin } from '@/lib/auth';
+import { getAdmin, revokeOtherSessions } from '@/lib/auth';
 import { hashPassword, verifyPassword } from '@/lib/password';
 import { logAudit } from '@/lib/audit';
 import { checkRateLimit } from '@/lib/rate-limit';
@@ -57,7 +57,16 @@ export async function POST(request: Request) {
     .set({ passwordHash: hashPassword(parsed.data.newPassword), updatedAt: new Date() })
     .where(eq(adminUsers.id, admin.id));
 
-  await logAudit({ adminId: admin.id, action: 'admin.password_change', entity: 'admin_user', entityId: admin.id });
+  // Any other device holding a session cookie for this account is now stale.
+  const revoked = await revokeOtherSessions(admin.id);
 
-  return NextResponse.json({ ok: true });
+  await logAudit({
+    adminId: admin.id,
+    action: 'admin.password_change',
+    entity: 'admin_user',
+    entityId: admin.id,
+    metadata: { revokedSessions: revoked },
+  });
+
+  return NextResponse.json({ ok: true, revokedSessions: revoked });
 }

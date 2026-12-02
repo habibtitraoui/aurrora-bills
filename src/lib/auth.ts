@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
-import { and, eq, gt } from 'drizzle-orm';
+import { and, eq, gt, ne } from 'drizzle-orm';
 import { SignJWT, jwtVerify } from 'jose';
 import { cache } from 'react';
 import { adminSessions, adminUsers, db, type AdminUser } from '@/db';
@@ -69,6 +69,37 @@ export async function destroySession(): Promise<void> {
   }
 
   cookieStore.delete(SESSION_COOKIE);
+}
+
+/**
+ * Revokes every session of an administrator except the one making the request.
+ *
+ * Called after a password change: without it a stolen cookie would survive the
+ * rotation, which is precisely when the user expects it to be invalidated.
+ */
+export async function revokeOtherSessions(userId: string): Promise<number> {
+  const token = (await cookies()).get(SESSION_COOKIE)?.value;
+  let currentSessionId: string | null = null;
+
+  if (token) {
+    try {
+      const { payload } = await jwtVerify(token, secret);
+      if (typeof payload.sid === 'string') currentSessionId = payload.sid;
+    } catch {
+      // An unreadable token simply means "keep none"; every row is revoked.
+    }
+  }
+
+  const result = await db
+    .delete(adminSessions)
+    .where(
+      currentSessionId
+        ? and(eq(adminSessions.adminUserId, userId), ne(adminSessions.id, currentSessionId))
+        : eq(adminSessions.adminUserId, userId),
+    )
+    .returning({ id: adminSessions.id });
+
+  return result.length;
 }
 
 async function verifySessionToken(token: string): Promise<AdminUser | null> {
