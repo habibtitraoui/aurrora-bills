@@ -137,6 +137,7 @@ export default async function MessagesPage({
                       submitLabel={adminDict.common.delete}
                       variant="outline"
                       confirm="هل تريد حذف هذه الرسالة؟"
+                      confirmTitle="حذف الرسالة"
                     >
                       <input type="hidden" name="id" value={message.id} />
                     </ActionForm>

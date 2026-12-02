@@ -59,6 +59,7 @@ export default async function EditSeriesPage({
               variant="danger"
               className="w-auto"
               confirm="هل تريد حذف هذه السلسلة؟ لا يمكن التراجع."
+              confirmTitle="حذف السلسلة"
             >
               <input type="hidden" name="id" value={series.id} />
             </ActionForm>

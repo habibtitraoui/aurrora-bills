@@ -90,6 +90,7 @@ export default async function EditAnnouncementPage({
               variant="danger"
               className="w-auto"
               confirm="هل تريد حذف هذا الخبر نهائيًا؟"
+              confirmTitle="حذف الخبر"
             >
               <input type="hidden" name="id" value={post.id} />
             </ActionForm>

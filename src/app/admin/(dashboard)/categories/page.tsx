@@ -57,6 +57,7 @@ export default async function CategoriesPage() {
                               submitLabel={adminDict.common.delete}
                               variant="danger"
                               confirm="هل تريد حذف هذا التصنيف؟"
+                              confirmTitle="حذف التصنيف"
                             >
                               <input type="hidden" name="id" value={category.id} />
                             </ActionForm>
