@@ -1,0 +1,56 @@
+import { NextResponse } from 'next/server';
+import { z } from 'zod';
+import { eq } from 'drizzle-orm';
+import { db, adminUsers } from '@/db';
+import { getAdmin } from '@/lib/auth';
+import { hashPassword, verifyPassword } from '@/lib/password';
+import { logAudit } from '@/lib/audit';
+import { checkRateLimit } from '@/lib/rate-limit';
+
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+
+const schema = z
+  .object({
+    currentPassword: z.string().min(1),
+    newPassword: z.string().min(10, 'WEAK').max(200),
+    confirmPassword: z.string().min(10).max(200),
+  })
+  .refine((data) => data.newPassword === data.confirmPassword, { message: 'MISMATCH', path: ['confirmPassword'] });
+
+export async function POST(request: Request) {
+  const admin = await getAdmin();
+  if (!admin) return NextResponse.json({ ok: false, error: 'UNAUTHORIZED' }, { status: 401 });
+
+  if (!(await checkRateLimit(`password:${admin.id}`, 5, 15 * 60))) {
+    return NextResponse.json({ ok: false, error: 'RATE_LIMITED' }, { status: 429 });
+  }
+
+  const payload = await request.json().catch(() => null);
+  const parsed = schema.safeParse(payload);
+  if (!parsed.success) {
+    const issue = parsed.error.issues[0];
+    const error = issue?.message === 'MISMATCH' ? 'MISMATCH' : issue?.path[0] === 'newPassword' ? 'WEAK' : 'INVALID_INPUT';
+    return NextResponse.json({ ok: false, error }, { status: 422 });
+  }
+
+  const [user] = await db.select().from(adminUsers).where(eq(adminUsers.id, admin.id)).limit(1);
+  if (!user) return NextResponse.json({ ok: false, error: 'UNAUTHORIZED' }, { status: 401 });
+
+  if (!verifyPassword(parsed.data.currentPassword, user.passwordHash)) {
+    return NextResponse.json({ ok: false, error: 'WRONG_PASSWORD' }, { status: 422 });
+  }
+
+  if (verifyPassword(parsed.data.newPassword, user.passwordHash)) {
+    return NextResponse.json({ ok: false, error: 'SAME_PASSWORD' }, { status: 422 });
+  }
+
+  await db
+    .update(adminUsers)
+    .set({ passwordHash: hashPassword(parsed.data.newPassword), updatedAt: new Date() })
+    .where(eq(adminUsers.id, admin.id));
+
+  await logAudit({ adminId: admin.id, action: 'admin.password_change', entity: 'admin_user', entityId: admin.id });
+
+  return NextResponse.json({ ok: true });
+}
