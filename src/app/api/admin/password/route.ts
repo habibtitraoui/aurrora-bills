@@ -22,8 +22,15 @@ export async function POST(request: Request) {
   const admin = await getAdmin();
   if (!admin) return NextResponse.json({ ok: false, error: 'UNAUTHORIZED' }, { status: 401 });
 
-  if (!(await checkRateLimit(`password:${admin.id}`, 5, 15 * 60))) {
-    return NextResponse.json({ ok: false, error: 'RATE_LIMITED' }, { status: 429 });
+  // 5 attempts per 15 minutes per administrator. `checkRateLimit` returns an
+  // object, so the `.ok` flag must be read explicitly (an object is always
+  // truthy and the previous `!(await ...)` never fired).
+  const limit = checkRateLimit(`password:${admin.id}`, 5, 15 * 60_000);
+  if (!limit.ok) {
+    return NextResponse.json(
+      { ok: false, error: 'RATE_LIMITED' },
+      { status: 429, headers: { 'Retry-After': String(limit.retryAfter) } },
+    );
   }
 
   const payload = await request.json().catch(() => null);
