@@ -481,7 +481,13 @@ export const orderItems = pgTable(
     lineTotal: numeric('line_total', { precision: 12, scale: 2 }).notNull(),
     isDigital: boolean('is_digital').notNull().default(false),
   },
-  (t) => [index('order_items_order_idx').on(t.orderId)],
+  (t) => [
+    index('order_items_order_idx').on(t.orderId),
+    // Analytics groups revenue per book and per format; deleting a book/format
+    // otherwise triggers a sequential scan per row on the FK check.
+    index('order_items_book_idx').on(t.bookId),
+    index('order_items_format_idx').on(t.bookFormatId),
+  ],
 );
 
 export const orderStatusHistory = pgTable(
@@ -642,6 +648,9 @@ export const reviews = pgTable(
   (t) => [
     index('reviews_book_status_idx').on(t.bookId, t.status),
     index('reviews_status_created_idx').on(t.status, t.createdAt),
+    index('reviews_order_idx').on(t.orderId),
+    index('reviews_customer_idx').on(t.customerId),
+    index('reviews_moderator_idx').on(t.moderatedById),
   ],
 );
 
