@@ -13,12 +13,18 @@ import { logger } from '@/lib/logger';
  * platform's raw stdout with no route, no request id and no redaction.
  */
 export function register() {
-  const { isProduction, siteUrl } = require('@/lib/env').env as typeof import('@/lib/env').env;
+  const { assertEnv, env } = require('@/lib/env') as typeof import('@/lib/env');
 
-  if (isProduction && siteUrl.includes('localhost')) {
-    logger.warn('NEXT_PUBLIC_SITE_URL still points at localhost', { siteUrl });
-  }
-  logger.info('server started', { runtime: process.env.NEXT_RUNTIME ?? 'nodejs' });
+  // Fail the deployment, not the first checkout: a missing DATABASE_URL or a
+  // 10-character AUTH_SECRET must stop the process here.
+  const { warnings } = assertEnv();
+  for (const warning of warnings) logger.warn(warning);
+  logger.info('server started', {
+    runtime: process.env.NEXT_RUNTIME ?? 'nodejs',
+    production: env.isProduction,
+    storage: env.storageProvider,
+    email: Boolean(env.smtp.host),
+  });
 }
 
 export const onRequestError: Instrumentation.onRequestError = (error, request, context) => {
