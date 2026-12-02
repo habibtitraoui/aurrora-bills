@@ -6,6 +6,7 @@ import { Loader2, LockKeyhole } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { FieldError, Input, Label } from '@/components/ui/form';
 import { adminDict } from '@/i18n/admin';
+import { requestJson } from '@/lib/http-client';
 
 export function LoginForm() {
   const router = useRouter();
@@ -18,32 +19,28 @@ export function LoginForm() {
     event.preventDefault();
     setLoading(true);
     setError(null);
-    try {
-      const response = await fetch('/api/admin/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password }),
-      });
-      const data = (await response.json()) as { ok?: boolean; error?: string };
-      if (!response.ok || !data.ok) {
-        setError(
-          data.error === 'RATE_LIMITED'
-            ? adminDict.auth.rateLimited
-            : data.error === 'INACTIVE'
-              ? adminDict.auth.inactive
-              : data.error === 'INVALID'
-                ? adminDict.auth.invalid
-                : adminDict.auth.serverError,
-        );
-        setLoading(false);
-        return;
-      }
-      router.replace('/admin');
-      router.refresh();
-    } catch {
-      setError(adminDict.auth.serverError);
+    const result = await requestJson<{ ok?: boolean; error?: string }>('/api/admin/login', {
+      method: 'POST',
+      body: { email, password },
+    });
+
+    if (!result.ok || !result.data?.ok) {
+      const code = result.ok ? result.data?.error : result.error;
+      setError(
+        code === 'RATE_LIMITED'
+          ? adminDict.auth.rateLimited
+          : code === 'INACTIVE'
+            ? adminDict.auth.inactive
+            : code === 'INVALID'
+              ? adminDict.auth.invalid
+              : adminDict.auth.serverError,
+      );
       setLoading(false);
+      return;
     }
+
+    router.replace('/admin');
+    router.refresh();
   }
 
   return (
