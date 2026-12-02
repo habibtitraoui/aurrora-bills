@@ -1,0 +1,130 @@
+@import '../globals.css';
+
+/* Admin dashboard: slightly cooler surfaces, tighter rhythm, RTL-first. */
+
+.admin-shell {
+  background:
+    radial-gradient(50rem 30rem at 100% 0%, rgba(74, 16, 26, 0.35), transparent 60%),
+    var(--color-void);
+}
+
+.admin-panel {
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  background: rgba(21, 18, 23, 0.72);
+}
+
+.admin-panel-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border-bottom: 1px solid var(--color-border-subtle);
+  padding: 0.9rem 1.1rem;
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+}
+
+.admin-table thead th {
+  text-align: start;
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-smoke);
+  padding: 0.6rem 0.9rem;
+  border-bottom: 1px solid var(--color-border-subtle);
+  white-space: nowrap;
+}
+
+.admin-table tbody td {
+  padding: 0.7rem 0.9rem;
+  border-bottom: 1px solid rgba(198, 161, 106, 0.08);
+  color: rgba(242, 233, 225, 0.86);
+  vertical-align: middle;
+}
+
+.admin-table tbody tr:hover {
+  background: rgba(198, 161, 106, 0.04);
+}
+
+.admin-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.admin-label {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-size: 0.75rem;
+  color: rgba(242, 233, 225, 0.75);
+}
+
+.admin-input,
+.admin-select,
+.admin-textarea {
+  width: 100%;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--color-border-subtle);
+  background: rgba(11, 11, 14, 0.7);
+  padding: 0 0.7rem;
+  height: 2.4rem;
+  font-size: 0.82rem;
+  color: var(--color-ivory);
+}
+
+.admin-textarea {
+  height: auto;
+  padding: 0.55rem 0.7rem;
+  line-height: 1.8;
+}
+
+.admin-input:focus,
+.admin-select:focus,
+.admin-textarea:focus {
+  outline: none;
+  border-color: rgba(198, 161, 106, 0.6);
+  box-shadow: 0 0 0 2px rgba(198, 161, 106, 0.15);
+}
+
+.admin-input[aria-invalid='true'] {
+  border-color: rgba(141, 23, 36, 0.8);
+}
+
+.admin-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  border-radius: var(--radius-xs);
+  padding: 0.5rem 0.7rem;
+  font-size: 0.82rem;
+  color: rgba(242, 233, 225, 0.7);
+  transition: background 0.2s, color 0.2s;
+}
+
+.admin-nav-link:hover {
+  background: rgba(198, 161, 106, 0.08);
+  color: var(--color-ivory);
+}
+
+.admin-nav-link[data-active='true'] {
+  background: rgba(198, 161, 106, 0.14);
+  color: var(--color-gold-bright);
+  box-shadow: inset 2px 0 0 var(--color-gold);
+}
+
+/* Recharts palette alignment */
+.recharts-cartesian-axis-tick text {
+  fill: rgba(156, 145, 153, 0.9);
+  font-size: 11px;
+}
+.recharts-default-tooltip {
+  background: #151217 !important;
+  border: 1px solid rgba(198, 161, 106, 0.3) !important;
+  border-radius: 6px !important;
+  font-size: 12px !important;
+}
