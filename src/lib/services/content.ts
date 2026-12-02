@@ -17,6 +17,7 @@ import {
 import type { Dictionary } from '@/i18n/dictionaries/ar';
 import type { Locale } from '@/i18n/config';
 import { firstNonEmpty, pickTranslation } from '@/lib/localize';
+import { logger } from '@/lib/logger';
 import { getGeneral } from '@/lib/settings';
 import { normalizePhone, toNumber } from '@/lib/utils';
 import type { ReviewInput } from '@/lib/validations/public';
@@ -354,7 +355,7 @@ export async function subscribeNewsletter(input: {
     });
     return { ok: true, alreadySubscribed: false };
   } catch (error) {
-    console.error('[newsletter] subscribe failed', error);
+    logger.error('newsletter subscribe failed', error);
     return { ok: false, error: 'SERVER' };
   }
 }
@@ -382,7 +383,7 @@ export async function createContactMessage(input: {
     });
     return { ok: true };
   } catch (error) {
-    console.error('[contact] failed to store message', error);
+    logger.error('contact message could not be stored', error);
     return { ok: false };
   }
 }

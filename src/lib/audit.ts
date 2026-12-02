@@ -1,6 +1,7 @@
 import { headers } from 'next/headers';
 import { auditLogs, db } from '@/db';
 import { getClientIp } from './rate-limit';
+import { logger } from '@/lib/logger';
 
 type AuditInput = {
   adminId?: string | null;
@@ -27,6 +28,6 @@ export async function logAudit(input: AuditInput): Promise<void> {
       userAgent: requestHeaders.get('user-agent'),
     });
   } catch (error) {
-    console.error('[audit] failed to record action', input.action, error);
+    logger.error('audit write failed', error, { action: input.action, entity: input.entity });
   }
 }

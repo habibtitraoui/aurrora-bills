@@ -1,5 +1,6 @@
 import nodemailer from 'nodemailer';
 import { env } from './env';
+import { logger } from '@/lib/logger';
 
 let transporter: nodemailer.Transporter | null = null;
 
@@ -35,7 +36,7 @@ export async function sendMail(input: MailInput): Promise<boolean> {
     await transport.sendMail({ from: env.smtp.from, ...input });
     return true;
   } catch (error) {
-    console.error('[email] failed to send', input.subject, error);
+    logger.error('email send failed', error, { subject: input.subject });
     return false;
   }
 }

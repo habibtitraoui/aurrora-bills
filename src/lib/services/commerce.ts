@@ -25,6 +25,7 @@ import { notifyNewOrder } from '@/lib/email';
 import { env } from '@/lib/env';
 import type { CurrencyConfig } from '@/lib/format';
 import { firstNonEmpty, pickTranslation } from '@/lib/localize';
+import { logger } from '@/lib/logger';
 import { getContent, getGeneral } from '@/lib/settings';
 import { generateToken, normalizePhone, toNumber } from '@/lib/utils';
 import type { CheckoutInput, QuoteInput } from '@/lib/validations/public';
@@ -572,7 +573,7 @@ export async function createOrder(input: CheckoutInput): Promise<CreateOrderResu
           notificationEmail,
         );
       } catch (error) {
-        console.error('[order] notification failed', error);
+        logger.error('order notification failed', error, { orderNumber: created.orderNumber });
       }
 
       return {
@@ -592,7 +593,7 @@ export async function createOrder(input: CheckoutInput): Promise<CreateOrderResu
         (error as { code?: string }).code === '23505';
       if (isUniqueViolation && attempt < 2) continue;
 
-      console.error('[order] creation failed', error);
+      logger.error('order creation failed', error, { attempt });
       return { ok: false, error: 'SERVER' };
     }
   }

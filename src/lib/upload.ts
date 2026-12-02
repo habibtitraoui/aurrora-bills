@@ -2,6 +2,7 @@ import { mkdir, readdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import sharp from 'sharp';
+import { logger } from '@/lib/logger';
 
 export const UPLOAD_DIR = path.join(process.cwd(), 'public', 'uploads');
 export const MAX_UPLOAD_BYTES = 8 * 1024 * 1024;
@@ -42,7 +43,7 @@ export async function saveUpload(file: File): Promise<UploadResult> {
 
     return { ok: true, url: `/uploads/${full}` };
   } catch (error) {
-    console.error('[upload] failed', error);
+    logger.error('image upload failed', error, { size: file.size, type: file.type });
     return { ok: false, error: 'FAILED' };
   }
 }
