@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { BookCard } from '@/components/books/book-card';
 import { PageHero } from '@/components/layout/page-shell';
 import { getNewReleases } from '@/lib/services/catalog';
+import { serializeJsonLd } from '@/lib/json-ld';
 import { getAbout, getGeneral, getSocial } from '@/lib/settings';
 import { absoluteUrl } from '@/lib/utils';
 
@@ -58,7 +59,7 @@ export default async function AboutPage({ params }: PageParams) {
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(personLd) }} />
 
       <PageHero eyebrow={dict.meta.siteName} title={dict.about.title} description={dict.about.subtitle} />
 

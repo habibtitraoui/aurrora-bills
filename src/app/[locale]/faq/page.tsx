@@ -3,6 +3,7 @@ import { getPageContext, type PageParams } from '@/i18n/server';
 import { LocaleLink } from '@/i18n/client-link';
 import { PageHero } from '@/components/layout/page-shell';
 import { Button } from '@/components/ui/button';
+import { serializeJsonLd } from '@/lib/json-ld';
 import { faqContent } from '@/lib/legal';
 import { getGeneral } from '@/lib/settings';
 import { absoluteUrl } from '@/lib/utils';
@@ -39,7 +40,7 @@ export default async function FaqPage({ params }: PageParams) {
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(faqLd) }} />
       <PageHero eyebrow={general.siteName} title={content.title} description={content.subtitle} />
 
       <section className="container-page py-12 lg:py-16">

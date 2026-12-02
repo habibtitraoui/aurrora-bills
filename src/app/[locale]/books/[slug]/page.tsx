@@ -20,6 +20,7 @@ import {
   getPublishedBookSlugs,
 } from '@/lib/services/catalog';
 import { getApprovedReviews } from '@/lib/services/content';
+import { serializeJsonLd } from '@/lib/json-ld';
 import { getGeneral, getSocial } from '@/lib/settings';
 import { formatDate, formatMoney } from '@/lib/format';
 import { absoluteUrl, truncate } from '@/lib/utils';
@@ -153,7 +154,7 @@ export default async function BookPage({
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify([productLd, breadcrumbLd]) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd([productLd, breadcrumbLd]) }}
       />
 
       <div className="border-b border-border-subtle bg-void/60">

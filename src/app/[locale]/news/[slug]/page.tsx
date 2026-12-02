@@ -13,6 +13,7 @@ import {
   getAnnouncementBySlug,
   getAnnouncementSlugs,
 } from '@/lib/services/content';
+import { serializeJsonLd } from '@/lib/json-ld';
 import { getGeneral } from '@/lib/settings';
 import { formatDate } from '@/lib/format';
 import { absoluteUrl, truncate, stripMarkdown } from '@/lib/utils';
@@ -86,7 +87,7 @@ export default async function NewsDetailPage({
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(articleLd) }} />
 
       <article className="container-page max-w-3xl py-12 md:py-16">
         <LocaleLink
