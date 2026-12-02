@@ -6,6 +6,7 @@ import { BookGrid } from '@/components/books/book-card';
 import { BookSearch } from '@/components/books/book-search';
 import { PageHero, EmptyState } from '@/components/layout/page-shell';
 import { Button } from '@/components/ui/button';
+import { Pagination } from '@/components/ui/pagination';
 import { getCategories, getCatalogLanguages, getSeriesList, listBooks } from '@/lib/services/catalog';
 import { getGeneral } from '@/lib/settings';
 import { absoluteUrl } from '@/lib/utils';
@@ -233,37 +234,26 @@ export default async function BooksPage({
             />
           )}
 
-          {result.totalPages > 1 ? (
-            <nav className="mt-10 flex items-center justify-center gap-2" aria-label="Pagination">
-              {Array.from({ length: result.totalPages }, (_, index) => index + 1).map((number) => {
-                const search = new URLSearchParams();
-                if (q) search.set('q', q);
-                if (category) search.set('category', category);
-                if (seriesSlug) search.set('series', seriesSlug);
-                if (language) search.set('language', language);
-                if (format) search.set('format', format);
-                if (available) search.set('available', '1');
-                if (sort !== 'newest') search.set('sort', sort);
-                if (number > 1) search.set('page', String(number));
-                const qs = search.toString();
-                return (
-                  <Link
-                    key={number}
-                    href={qs ? `${base}?${qs}` : base}
-                    aria-current={number === result.page ? 'page' : undefined}
-                    className={cn(
-                      'tabular flex size-9 items-center justify-center rounded-sm border text-sm transition-colors',
-                      number === result.page
-                        ? 'border-gold/60 bg-gold/15 text-gold-bright'
-                        : 'border-border-subtle text-ash hover:text-ivory',
-                    )}
-                  >
-                    {number}
-                  </Link>
-                );
-              })}
-            </nav>
-          ) : null}
+          <Pagination
+            current={result.page}
+            total={result.totalPages}
+            label={dict.common.pagination}
+            previousLabel={dict.common.previous}
+            nextLabel={dict.common.next}
+            hrefFor={(number) => {
+              const search = new URLSearchParams();
+              if (q) search.set('q', q);
+              if (category) search.set('category', category);
+              if (seriesSlug) search.set('series', seriesSlug);
+              if (language) search.set('language', language);
+              if (format) search.set('format', format);
+              if (available) search.set('available', '1');
+              if (sort !== 'newest') search.set('sort', sort);
+              if (number > 1) search.set('page', String(number));
+              const qs = search.toString();
+              return qs ? `${base}?${qs}` : base;
+            }}
+          />
         </section>
       </div>
     </>

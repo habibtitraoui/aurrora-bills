@@ -38,6 +38,7 @@ export const fr: Dictionary = {
     notFoundTitle: 'Page introuvable',
     notFoundBody: 'Cette page a peut-être été déplacée ou n’existe plus.',
     browseBooksCta: 'Parcourir les livres',
+    pagination: 'Pagination',
     offlineTitle: 'Connexion interrompue',
     offlineBody: 'Vérifiez votre connexion Internet puis réessayez.',
     back: 'Retour',

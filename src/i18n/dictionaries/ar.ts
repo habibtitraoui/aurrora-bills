@@ -39,6 +39,7 @@ export const ar = {
     notFoundTitle: 'الصفحة غير موجودة',
     notFoundBody: 'يبدو أن هذه الصفحة قد انتقلت أو لم تعد موجودة.',
     browseBooksCta: 'تصفّح الكتب',
+    pagination: 'تصفّح الصفحات',
     offlineTitle: 'انقطع الاتصال',
     offlineBody: 'تحقّق من اتصالك بالإنترنت ثم أعد المحاولة.',
     back: 'رجوع',

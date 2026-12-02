@@ -17,7 +17,7 @@
     "db:backup": "node scripts/backup.mjs",
     "fonts": "node scripts/copy-fonts.mjs",
     "smoke": "tsx scripts/smoke.ts",
-    "test": "tsx --test \"src/lib/*.test.ts\" \"src/lib/**/*.test.ts\""
+    "test": "tsx --test \"src/lib/*.test.ts\" \"src/lib/**/*.test.ts\" \"src/components/**/*.test.ts\""
   },
   "dependencies": {
     "@hookform/resolvers": "^5.0.1",
