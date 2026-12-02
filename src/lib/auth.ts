@@ -8,7 +8,7 @@ import { adminSessions, adminUsers, db, type AdminUser } from '@/db';
 import { env } from './env';
 import { verifyPassword } from './password';
 import { getClientIp } from './rate-limit';
-import { sha256 } from './utils';
+import { sha256 } from './crypto';
 
 export const SESSION_COOKIE = 'ab_admin_session';
 const SESSION_DAYS = 14;

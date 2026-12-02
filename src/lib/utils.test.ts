@@ -4,13 +4,21 @@ import {
   absoluteUrl,
   clamp,
   normalizePhone,
-  sha256,
   slugify,
   toNumber,
   truncate,
 } from './utils';
+import { sha256 } from './crypto';
 import { formatDate, formatMoney, formatNumber, toDateInput } from './format';
 import { getWilaya, getWilayaName, wilayas } from './algeria';
+
+describe('utils module boundary', () => {
+  it('never imports node built-ins (it is bundled into client components)', async () => {
+    const { readFile } = await import('node:fs/promises');
+    const source = await readFile(new URL('./utils.ts', import.meta.url), 'utf8');
+    assert.ok(!/from 'node:/.test(source), 'lib/utils.ts must stay browser-safe; put node APIs in lib/crypto.ts');
+  });
+});
 
 describe('utils', () => {
   it('parses numeric strings coming from Postgres', () => {

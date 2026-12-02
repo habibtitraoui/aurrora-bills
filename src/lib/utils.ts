@@ -1,4 +1,3 @@
-import { createHash, randomBytes } from 'node:crypto';
 import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 
@@ -27,14 +26,6 @@ export function slugify(input: string): string {
     .replace(/^-+|-+$/g, '')
     .slice(0, 80);
   return slug;
-}
-
-export function generateToken(bytes = 24): string {
-  return randomBytes(bytes).toString('hex');
-}
-
-export function sha256(input: string): string {
-  return createHash('sha256').update(input).digest('hex');
 }
 
 /** Keeps digits and a leading "+", so the same phone number always maps to one customer. */

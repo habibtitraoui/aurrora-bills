@@ -27,7 +27,8 @@ import type { CurrencyConfig } from '@/lib/format';
 import { firstNonEmpty, pickTranslation } from '@/lib/localize';
 import { logger } from '@/lib/logger';
 import { getContent, getGeneral } from '@/lib/settings';
-import { generateToken, normalizePhone, toNumber } from '@/lib/utils';
+import { generateToken } from '@/lib/crypto';
+import { normalizePhone, toNumber } from '@/lib/utils';
 import type { CheckoutInput, QuoteInput } from '@/lib/validations/public';
 
 type Executor = typeof db | DbTransaction;
