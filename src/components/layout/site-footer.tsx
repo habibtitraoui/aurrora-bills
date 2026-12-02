@@ -3,6 +3,8 @@ import { LocaleLink } from '@/i18n/client-link';
 import { getDictionary } from '@/i18n';
 import type { Locale } from '@/i18n/config';
 import { getContact, getFooter, getSocial } from '@/lib/settings';
+import { defaultContact, defaultFooter, defaultSocial } from '@/lib/content-defaults';
+import { logger } from '@/lib/logger';
 
 const linkGroups = [
   {
@@ -27,10 +29,15 @@ const linkGroups = [
 
 export async function SiteFooter({ locale }: { locale: Locale }) {
   const dict = getDictionary(locale);
+  // The footer is presentational: when the database is down the page body can
+  // still render its error boundary only if the shell does not throw first.
   const [footer, contact, social] = await Promise.all([
-    getFooter(locale),
-    getContact(locale),
-    getSocial(),
+    getFooter(locale).catch((error) => {
+      logger.error('footer content unavailable, using defaults', error, { locale });
+      return defaultFooter[locale];
+    }),
+    getContact(locale).catch(() => defaultContact[locale]),
+    getSocial().catch(() => defaultSocial),
   ]);
 
   const socials = [

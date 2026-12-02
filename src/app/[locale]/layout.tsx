@@ -4,6 +4,8 @@ import { defaultLocale, isValidLocale, locales, isRtl, type Locale } from '@/i18
 import { getDictionary } from '@/i18n';
 import { fontVariables } from '@/lib/fonts';
 import { getGeneral, getSocial } from '@/lib/settings';
+import { defaultGeneral, defaultSocial } from '@/lib/content-defaults';
+import { logger } from '@/lib/logger';
 import { CartProvider } from '@/components/cart/cart-provider';
 import { CartDrawer } from '@/components/cart/cart-drawer';
 import { SiteHeader } from '@/components/layout/site-header';
@@ -30,7 +32,18 @@ export default async function SiteLayout({
   const locale: Locale = raw ?? defaultLocale;
 
   const dict = getDictionary(locale);
-  const [general, social] = await Promise.all([getGeneral(), getSocial()]);
+
+  // The shell must render even when the database is unreachable: otherwise the
+  // error boundary (which lives *inside* this layout) never gets a chance to
+  // show its retry UI and the visitor sees a bare 500. Branding settings are
+  // cosmetic, so a failed read falls back to the bundled defaults.
+  const [general, social] = await Promise.all([
+    getGeneral().catch((error) => {
+      logger.error('site settings unavailable, using defaults', error, { locale });
+      return defaultGeneral;
+    }),
+    getSocial().catch(() => defaultSocial),
+  ]);
 
   return (
     <html lang={locale} dir={dir(locale)} className={fontVariables}>
