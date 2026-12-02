@@ -193,3 +193,17 @@ export async function searchBooksForSeries(q: string, limit = 12) {
     .orderBy(desc(books.updatedAt))
     .limit(limit);
 }
+
+/** Public series card data for the admin list (cover, counts, status). */
+export async function getSeriesAdminSummary(id: string) {
+  const row = await db.query.series.findFirst({
+    where: eq(series.id, id),
+    with: { translations: true, books: { with: { book: true } } },
+  });
+  if (!row) return null;
+  return {
+    ...row,
+    bookCount: row.books.length,
+    publishedCount: row.books.filter((link) => link.book.publicationStatus === 'PUBLISHED').length,
+  };
+}
