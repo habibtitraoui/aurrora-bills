@@ -12,7 +12,13 @@ import { SiteHeader } from '@/components/layout/site-header';
 import { SiteFooter } from '@/components/layout/site-footer';
 import '../globals.css';
 
-export const dynamic = 'force-dynamic';
+/*
+ * No `dynamic = 'force-dynamic'` here: each public page declares its own
+ * `revalidate`, and forcing the layout dynamic made every page uncacheable
+ * (verified: `Cache-Control: private, no-cache, no-store` on /ar, /fr, /en).
+ * The layout reads no cookies and no headers, so it is safe to cache; settings
+ * edits already call `revalidatePath('/', 'layout')`.
+ */
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
