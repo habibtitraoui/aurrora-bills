@@ -4,7 +4,7 @@ import { getPublishedBookSlugs, getSeriesSlugs } from '@/lib/services/catalog';
 import { getAnnouncementSlugs } from '@/lib/services/content';
 import { env } from '@/lib/env';
 
-const staticPaths = ['', '/about', '/books', '/series', '/news', '/reviews', '/contact'];
+const staticPaths = ['', '/about', '/books', '/series', '/news', '/reviews', '/contact', '/faq', '/terms', '/privacy'];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = env.siteUrl;

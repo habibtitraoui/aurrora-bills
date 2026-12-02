@@ -20,6 +20,7 @@ const linkGroups = [
       { href: '/reviews', key: 'reviews' },
       { href: '/contact', key: 'contact' },
       { href: '/books?sort=newest', key: 'newReleases' },
+      { href: '/faq', key: 'faq' },
     ],
   },
 ] as const;

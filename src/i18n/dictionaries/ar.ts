@@ -24,6 +24,9 @@ export const ar = {
     menu: 'القائمة',
     openMenu: 'فتح القائمة',
     closeMenu: 'إغلاق القائمة',
+    faq: 'الأسئلة الشائعة',
+    terms: 'شروط البيع',
+    privacy: 'الخصوصية',
     skipToContent: 'تخطَّ إلى المحتوى',
   },
   common: {

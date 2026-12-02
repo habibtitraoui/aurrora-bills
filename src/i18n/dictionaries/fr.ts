@@ -22,6 +22,9 @@ export const fr: Dictionary = {
     menu: 'Menu',
     openMenu: 'Ouvrir le menu',
     closeMenu: 'Fermer le menu',
+    faq: 'Questions fréquentes',
+    terms: 'Conditions de vente',
+    privacy: 'Confidentialité',
     skipToContent: 'Aller au contenu',
   },
   common: {

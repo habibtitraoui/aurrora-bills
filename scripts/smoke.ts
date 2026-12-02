@@ -1,7 +1,25 @@
-/* Temporary end-to-end check of the data layer. Not part of the app. */
+/**
+ * End-to-end check of the business layer against a seeded database.
+ *
+ *   npm run db:setup && npm run smoke
+ *
+ * Exercises catalog views, cart quoting, order creation, the status workflow,
+ * inventory reservations, payments, reviews and analytics, then cleans up.
+ */
 import 'dotenv/config';
-import { eq } from 'drizzle-orm';
-import { bookFormats, customers, db, orderItems, orders, pool, reviews } from '../src/db';
+import { eq, sql } from 'drizzle-orm';
+import {
+  bookFormats,
+  customers,
+  db,
+  deliveries,
+  orderItems,
+  orderStatusHistory,
+  orders,
+  payments,
+  pool,
+  reviews,
+} from '../src/db';
 import { getDictionary } from '../src/i18n';
 import { getFeaturedBooks, getSeriesList, listBooks } from '../src/lib/services/catalog';
 import { createOrder, getOrderForGuest, quoteCart } from '../src/lib/services/commerce';
@@ -160,12 +178,21 @@ async function main() {
   assert(customers.total === 1 && customers.items[0].stats.orderCount === 1, 'one customer with one active order');
 
   console.log('cleanup');
-  await db.delete(reviews);
-  await db.delete(orderItems);
-  await db.delete(orders);
-  await db.delete(customers);
+  // Raw statements: avoids ordering surprises with FK constraints.
+  for (const table of [
+    'reviews',
+    'payments',
+    'deliveries',
+    'order_status_history',
+    'order_items',
+    'orders',
+    'customer_addresses',
+    'customers',
+  ]) {
+    await db.execute(sql.raw(`delete from ${table}`));
+  }
+  await db.execute(sql`delete from inventory_movements where reason = 'test' or reason like 'مخزون%'`);
   await db.update(bookFormats).set({ stock: 10, reserved: 0 }).where(eq(bookFormats.id, formatId));
-  await db.execute(`delete from inventory_movements where reason = 'test' or reason like 'مخزون%'`);
   console.log('all good');
 }
 
