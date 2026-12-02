@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Loader2, Plus, Trash2 } from 'lucide-react';
 import { adminDict } from '@/i18n/admin';
+import { requestJson } from '@/lib/http-client';
 import { ImageField } from './image-field';
 import type { LibraryImage } from '@/lib/upload';
 import { cn } from '@/lib/utils';
@@ -169,30 +170,30 @@ export function BookForm({
     }
 
     setSaving(true);
-    try {
-      const response = await fetch('/api/admin/books', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          ...values,
-          images: [
-            ...(values.coverUrl ? [{ url: values.coverUrl, alt: values.title, cover: true }] : []),
-            ...values.images.filter((image) => image.url),
-          ],
-        }),
-      });
-      const data = (await response.json()) as { ok?: boolean; id?: string; error?: string };
-      if (!response.ok || !data.ok) {
-        setError(data.error === 'FORMAT_REQUIRED' ? adminDict.books.missingFormat : adminDict.common.saveError);
-        setSaving(false);
-        return;
-      }
-      router.push(`/admin/books/${data.id}?saved=1`);
-      router.refresh();
-    } catch {
-      setError(adminDict.common.saveError);
+
+    const result = await requestJson<{ ok?: boolean; id?: string; error?: string }>('/api/admin/books', {
+      method: 'POST',
+      body: {
+        ...values,
+        images: [
+          ...(values.coverUrl ? [{ url: values.coverUrl, alt: values.title, cover: true }] : []),
+          ...values.images.filter((image) => image.url),
+        ],
+      },
+      // A book save is a plain upsert: retrying is safe and hides a transient 503.
+      timeoutMs: 30_000,
+    });
+
+    if (!result.ok || !result.data?.ok) {
+      const code = result.ok ? result.data?.error : result.error;
+      setError(code === 'FORMAT_REQUIRED' ? adminDict.books.missingFormat : adminDict.common.saveError);
       setSaving(false);
+      return;
     }
+
+    const saved = result.data;
+    router.push(`/admin/books/${saved.id}?saved=1`);
+    router.refresh();
   }
 
   const tabs = [

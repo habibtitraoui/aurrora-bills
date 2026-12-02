@@ -27,7 +27,9 @@ export function CartView({
   const [discountInput, setDiscountInput] = useState(discountCode);
   const router = useRouter();
 
-  const { quote, loading } = useQuote(items, locale, { discountCode });
+  // Bumping `quoteAttempt` changes the quote signature, re-running the request.
+  const [quoteAttempt, setQuoteAttempt] = useState(0);
+  const { quote, loading, error: quoteError } = useQuote(items, locale, { discountCode, attempt: quoteAttempt });
 
   const lines = quote?.lines ?? [];
 
@@ -59,6 +61,17 @@ export function CartView({
   return (
     <div className="grid gap-8 lg:grid-cols-[1.4fr_0.6fr]">
       <div>
+        {quoteError ? (
+          <div
+            role="alert"
+            className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-sm border border-crimson/50 bg-crimson/10 px-4 py-3 text-[0.8rem] text-[#ffb3ad]"
+          >
+            <span>{dict.cart.quoteFailed}</span>
+            <Button size="sm" variant="outline" onClick={() => setQuoteAttempt((value) => value + 1)}>
+              {dict.cart.quoteRetry}
+            </Button>
+          </div>
+        ) : null}
         <ul className="divide-y divide-border-subtle border-y border-border-subtle">
           {items.map((item) => {
             const line = lines.find((entry) => entry.formatId === item.formatId);

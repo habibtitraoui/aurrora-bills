@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { AlertTriangle, Loader2, Lock } from 'lucide-react';
 import { useCart } from '@/components/cart/cart-provider';
+import { requestJson } from '@/lib/http-client';
 import { useQuote } from '@/components/cart/use-quote';
 import { Button } from '@/components/ui/button';
 import { FieldError, FieldHint, Input, Label, Select, Textarea } from '@/components/ui/form';
@@ -135,43 +136,40 @@ export function CheckoutForm({
       return;
     }
     setSubmitting(true);
-    try {
-      const response = await fetch('/api/orders', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          ...values,
-          deliveryMethod,
-          paymentMethod,
-          discountCode,
-          locale,
-          items: items.map((item) => ({ formatId: item.formatId, quantity: item.quantity })),
-        }),
-      });
-      const data = (await response.json()) as {
-        ok?: boolean;
-        error?: string;
-        orderUrl?: string;
-      };
-      if (!response.ok || !data.ok || !data.orderUrl) {
-        setError(
-          data.error === 'STOCK'
-            ? dict.checkout.stockError
-            : data.error === 'DELIVERY'
-              ? dict.checkout.noDelivery
-              : data.error === 'RATE_LIMITED'
-                ? dict.checkout.rateLimit
-                : dict.checkout.error,
-        );
-        setSubmitting(false);
-        return;
-      }
-      clear();
-      router.push(data.orderUrl);
-    } catch {
-      setError(dict.checkout.error);
+
+    // Never retried automatically: a checkout must not be submitted twice.
+    const result = await requestJson<{ ok?: boolean; error?: string; orderUrl?: string }>('/api/orders', {
+      method: 'POST',
+      body: {
+        ...values,
+        deliveryMethod,
+        paymentMethod,
+        discountCode,
+        locale,
+        items: items.map((item) => ({ formatId: item.formatId, quantity: item.quantity })),
+      },
+      timeoutMs: 30_000,
+    });
+
+    if (!result.ok || !result.data?.ok || !result.data.orderUrl) {
+      // Transport errors carry `error`; a 2xx body without orderUrl falls back
+      // to the server's own error code.
+      const code = result.ok ? result.data?.error : result.error;
+      setError(
+        code === 'STOCK'
+          ? dict.checkout.stockError
+          : code === 'DELIVERY'
+            ? dict.checkout.noDelivery
+            : code === 'RATE_LIMITED'
+              ? dict.checkout.rateLimit
+              : dict.checkout.error,
+      );
       setSubmitting(false);
+      return;
     }
+
+    clear();
+    router.push(result.data.orderUrl);
   }
 
   if (!isReady) {

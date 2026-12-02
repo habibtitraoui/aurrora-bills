@@ -282,6 +282,8 @@ export const fr: Dictionary = {
   cart: {
     title: 'Panier',
     empty: 'Votre panier est vide',
+    quoteFailed: 'Impossible d’actualiser les prix et le stock. Vérifiez votre connexion puis réessayez.',
+    quoteRetry: 'Actualiser les prix',
     emptySubtitle: 'Ajoutez un livre à votre panier pour commencer votre commande.',
     browseBooks: 'Parcourir les livres',
     items: '{count} article(s)',

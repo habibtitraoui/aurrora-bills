@@ -35,7 +35,11 @@ export function ImageField({
     try {
       const body = new FormData();
       body.append('file', file);
-      const response = await fetch('/api/admin/upload', { method: 'POST', body });
+      const response = await fetch('/api/admin/upload', {
+        method: 'POST',
+        body,
+        signal: AbortSignal.timeout(60_000),
+      });
       const data = (await response.json()) as { ok?: boolean; url?: string; error?: string };
       if (!response.ok || !data.ok || !data.url) {
         setError(data.error === 'TOO_LARGE' ? adminDict.upload.tooLarge : adminDict.upload.failed);

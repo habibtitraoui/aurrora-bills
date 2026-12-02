@@ -278,6 +278,8 @@ export const en: Dictionary = {
   cart: {
     title: 'Shopping cart',
     empty: 'Your cart is empty',
+    quoteFailed: 'We could not refresh prices and stock. Check your connection and try again.',
+    quoteRetry: 'Refresh prices',
     emptySubtitle: 'Add a book to your cart to start your order.',
     browseBooks: 'Browse books',
     items: '{count} item(s)',

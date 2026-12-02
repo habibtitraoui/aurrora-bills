@@ -5,6 +5,7 @@ import { Check, Loader2, Send } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { FieldError, Input, Label } from '@/components/ui/form';
 import type { Dictionary } from '@/i18n';
+import { requestJson } from '@/lib/http-client';
 import type { Locale } from '@/i18n/config';
 import { cn } from '@/lib/utils';
 
@@ -34,25 +35,20 @@ export function NewsletterForm({
       return;
     }
     setState('loading');
-    try {
-      const response = await fetch('/api/newsletter', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, name, consent: true, locale, source }),
-      });
-      const data = (await response.json()) as { ok?: boolean; alreadySubscribed?: boolean };
-      if (!response.ok || !data.ok) {
-        setState('error');
-        setError(copy.newsletterError);
-        return;
-      }
-      setState(data.alreadySubscribed ? 'already' : 'success');
-      setEmail('');
-      setName('');
-    } catch {
+    const result = await requestJson<{ ok?: boolean; alreadySubscribed?: boolean }>('/api/newsletter', {
+      method: 'POST',
+      body: { email, name, consent: true, locale, source },
+    });
+
+    if (!result.ok || !result.data?.ok) {
       setState('error');
       setError(copy.newsletterError);
+      return;
     }
+
+    setState(result.data.alreadySubscribed ? 'already' : 'success');
+    setEmail('');
+    setName('');
   }
 
   if (state === 'success' || state === 'already') {

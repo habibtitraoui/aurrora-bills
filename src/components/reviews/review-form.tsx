@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { FieldError, FieldHint, Input, Label, Select, Textarea } from '@/components/ui/form';
 import type { Dictionary } from '@/i18n';
 import type { Locale } from '@/i18n/config';
+import { requestJson } from '@/lib/http-client';
 import { cn } from '@/lib/utils';
 
 type BookOption = { id: string; slug: string; title: string };
@@ -38,39 +39,19 @@ export function ReviewForm({
     event.preventDefault();
     setError(null);
     setState('loading');
-    try {
-      const response = await fetch('/api/reviews', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          bookId,
-          rating,
-          customerName: name,
-          title,
-          text,
-          orderNumber,
-          phone,
-          locale,
-        }),
-      });
-      const data = (await response.json()) as { ok?: boolean; verified?: boolean; error?: string };
-      if (!response.ok || !data.ok) {
-        setState('error');
-        setError(
-          data.error === 'ORDER_NOT_MATCHED'
-            ? dict.reviews.error
-            : data.error === 'RATE_LIMITED'
-              ? dict.checkout.rateLimit
-              : dict.reviews.error,
-        );
-        return;
-      }
-      setVerified(Boolean(data.verified));
-      setState('success');
-    } catch {
+    const result = await requestJson<{ ok?: boolean; verified?: boolean; error?: string }>('/api/reviews', {
+      method: 'POST',
+      body: { bookId, rating, customerName: name, title, text, orderNumber, phone, locale },
+    });
+
+    if (!result.ok || !result.data?.ok) {
+      const code = result.ok ? result.data?.error : result.error;
       setState('error');
-      setError(dict.reviews.error);
+      setError(code === 'RATE_LIMITED' ? dict.checkout.rateLimit : dict.reviews.error);
+      return;
     }
+    setVerified(Boolean(result.data.verified));
+    setState('success');
   }
 
   if (state === 'success') {

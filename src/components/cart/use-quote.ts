@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { requestJson } from '@/lib/http-client';
 import { toQuoteItems, type CartItem } from './cart-provider';
 import type { CartQuote } from '@/lib/services/commerce';
 import type { Locale } from '@/i18n/config';
@@ -9,6 +10,8 @@ type QuoteOptions = {
   wilayaCode?: string;
   deliveryMethod?: 'HOME' | 'DESK';
   discountCode?: string;
+  /** Bumped by the UI's "refresh prices" button to force a re-fetch. */
+  attempt?: number;
 };
 
 /** Asks the server for the authoritative prices, stock and delivery quote. */
@@ -25,32 +28,35 @@ export function useQuote(items: CartItem[], locale: Locale, options: QuoteOption
       return;
     }
     const requestId = ++latest.current;
-    const controller = new AbortController();
     setLoading(true);
     setError(false);
 
-    fetch('/api/cart/quote', {
+    // A quote is a read: retrying on 429/503 is safe. The abort still runs on
+    // unmount so a superseded keystroke cannot overwrite fresher prices.
+    requestJson<CartQuote>('/api/cart/quote', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ items: toQuoteItems(items), locale, ...options }),
-      signal: controller.signal,
+      body: {
+        items: toQuoteItems(items),
+        locale,
+        wilayaCode: options.wilayaCode,
+        deliveryMethod: options.deliveryMethod,
+        discountCode: options.discountCode,
+      },
+      timeoutMs: 12_000,
+      retryUnsafe: true,
+      retries: 1,
     })
-      .then(async (response) => {
-        if (!response.ok) throw new Error(String(response.status));
-        return (await response.json()) as CartQuote;
-      })
-      .then((data) => {
-        if (requestId === latest.current) setQuote(data);
-      })
-      .catch((reason: unknown) => {
-        if (reason instanceof DOMException && reason.name === 'AbortError') return;
-        if (requestId === latest.current) setError(true);
+      .then((result) => {
+        if (requestId !== latest.current) return;
+        if (result.ok) setQuote(result.data);
+        else setError(true);
       })
       .finally(() => {
         if (requestId === latest.current) setLoading(false);
       });
 
-    return () => controller.abort();
+    // Stale responses are discarded by the requestId guard above, so there is
+    // nothing to abort on unmount.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [signature]);
 

@@ -5,6 +5,7 @@ import { CheckCircle2, Loader2, Send } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { FieldError, Input, Label, Textarea } from '@/components/ui/form';
 import type { Dictionary } from '@/i18n';
+import { requestJson } from '@/lib/http-client';
 import type { Locale } from '@/i18n/config';
 
 export function ContactForm({ locale, dict }: { locale: Locale; dict: Dictionary }) {
@@ -20,24 +21,19 @@ export function ContactForm({ locale, dict }: { locale: Locale; dict: Dictionary
     event.preventDefault();
     setState('loading');
     setError(null);
-    try {
-      const response = await fetch('/api/contact', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...values, locale }),
-      });
-      if (!response.ok) {
-        const data = (await response.json().catch(() => ({}))) as { error?: string };
-        setError(data.error === 'RATE_LIMITED' ? dict.checkout.rateLimit : copy.error);
-        setState('error');
-        return;
-      }
-      setState('success');
-      setValues({ name: '', email: '', phone: '', subject: '', message: '' });
-    } catch {
+    const result = await requestJson<{ ok: boolean }>('/api/contact', {
+      method: 'POST',
+      body: { ...values, locale },
+    });
+
+    if (!result.ok) {
+      setError(result.error === 'RATE_LIMITED' ? dict.checkout.rateLimit : copy.error);
       setState('error');
-      setError(copy.error);
+      return;
     }
+
+    setState('success');
+    setValues({ name: '', email: '', phone: '', subject: '', message: '' });
   }
 
   if (state === 'success') {

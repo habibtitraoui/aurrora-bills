@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { Loader2, KeyRound } from 'lucide-react';
 import { adminDict } from '@/i18n/admin';
+import { requestJson } from '@/lib/http-client';
 import { cn } from '@/lib/utils';
 
 export function PasswordForm() {
@@ -23,32 +24,30 @@ export function PasswordForm() {
     }
 
     setSaving(true);
-    try {
-      const response = await fetch('/api/admin/password', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(values),
-      });
-      const data = (await response.json().catch(() => ({}))) as { ok?: boolean; error?: string };
-      if (response.ok && data.ok) {
-        setResult({ ok: true, message: adminDict.settings.passwordChanged });
-        setValues({ currentPassword: '', newPassword: '', confirmPassword: '' });
-      } else {
-        const message =
-          data.error === 'WRONG_PASSWORD'
-            ? adminDict.settings.passwordWrong
-            : data.error === 'WEAK'
-              ? adminDict.settings.passwordShort
-              : data.error === 'SAME_PASSWORD'
-                ? 'كلمة المرور الجديدة مطابقة للحالية.'
+
+    const result = await requestJson<{ ok?: boolean; error?: string }>('/api/admin/password', {
+      method: 'POST',
+      body: values,
+    });
+
+    if (result.ok && result.data?.ok) {
+      setResult({ ok: true, message: adminDict.settings.passwordChanged });
+      setValues({ currentPassword: '', newPassword: '', confirmPassword: '' });
+    } else {
+      const code = result.ok ? result.data?.error : result.error;
+      const message =
+        code === 'WRONG_PASSWORD'
+          ? adminDict.settings.passwordWrong
+          : code === 'WEAK'
+            ? adminDict.settings.passwordShort
+            : code === 'SAME_PASSWORD'
+              ? 'كلمة المرور الجديدة مطابقة للحالية.'
+              : code === 'RATE_LIMITED'
+                ? 'محاولات كثيرة. انتظر ربع ساعة ثم حاول مجددًا.'
                 : adminDict.common.saveError;
-        setResult({ ok: false, message });
-      }
-    } catch {
-      setResult({ ok: false, message: adminDict.common.saveError });
-    } finally {
-      setSaving(false);
+      setResult({ ok: false, message });
     }
+    setSaving(false);
   }
 
   const fields: { key: keyof typeof values; label: string; autoComplete: string }[] = [

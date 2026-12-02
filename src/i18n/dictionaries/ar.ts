@@ -279,6 +279,8 @@ export const ar = {
   cart: {
     title: 'سلة المشتريات',
     empty: 'سلتك فارغة',
+    quoteFailed: 'تعذّر تحديث الأسعار والمخزون. تحقّق من اتصالك ثم أعد المحاولة.',
+    quoteRetry: 'تحديث الأسعار',
     emptySubtitle: 'أضف كتاباً إلى السلة لتبدأ طلبك.',
     browseBooks: 'تصفّح الكتب',
     items: '{count} عنصر',
